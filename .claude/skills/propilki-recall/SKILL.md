@@ -12,7 +12,7 @@ Search and display saved memories from past conversations.
 ## Steps
 
 1. **Read** the `MEMORY.md` index at:
-   `~/.claude/projects/-Users-nastea-Desktop-propilki-v3/memory/MEMORY.md`
+   `~/.claude/projects/<this project>/memory/MEMORY.md`
 
 2. **If a topic argument is provided:**
    - Search memory file names and descriptions for relevant matches

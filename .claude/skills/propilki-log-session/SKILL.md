@@ -18,7 +18,7 @@ Save a record of what was done in the current conversation to the persistent mem
    - Key context the user shared
 
 2. **Write** a session log memory file to the memory directory at:
-   `~/.claude/projects/-Users-nastea-Desktop-propilki-v3/memory/`
+   `~/.claude/projects/<this project>/memory/`
 
    Use this format:
    ```markdown
