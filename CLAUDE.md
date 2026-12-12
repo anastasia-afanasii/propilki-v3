@@ -8,110 +8,84 @@ React + Vite + TypeScript SPA for a nail design business (PROPILKI). Online cour
 - **Build:** Vite 6 (SWC plugin + Tailwind v4 plugin)
 - **Styling:** Tailwind CSS 4 + shadcn/ui (accordion, badge, button, card)
 - **Routing:** react-router-dom v6 (BrowserRouter)
-- **State:** local React state (JSON-driven content, no external state library)
-- **Data:** JSON-driven content (no backend)
+- **State:** local React state (no external state library)
+- **Data:** JSON-driven content in `src/data/*.json` (no backend, no API)
+- **Analytics:** Vercel Web Analytics (`@vercel/analytics`, mounted in `App.tsx`)
 
 ## Project Structure
 ```
 src/
   pages/              # Index (courses), Solo (nails), ProductPage, NotFound
-  components/
-    SiteHeader.tsx    # Shared responsive nav (configurable links)
-    SiteFooter.tsx    # Shared footer (brand/nav/social)
-    FAQAccordion.tsx  # Shared FAQ component (neutral/themed variants)
-    ReviewCarousel.tsx # Shared carousel (auto-play, swipe, keyboard)
-    SectionHeading.tsx # Shared heading + divider (light/dark tone)
-    CornerBadge.tsx   # Shared corner label badge
-    VideoModal.tsx    # Tutorial video modal (self-hosted mp4)
-    FaviconSwitcher.tsx
-    ScrollToHash.tsx
-    nails/            # SOLO section: Header, Hero, NailCatalog, ProductCard, etc.
-    online-courses/   # Courses section: Header, HeroSection, CourseCard, etc.
-    ui/               # shadcn/ui: accordion, badge, button, card
+  components/         # Shared: SiteHeader, SiteFooter, FAQAccordion, ReviewCarousel, SectionHeading,
+                      #   CornerBadge, VideoModal, FaviconSwitcher, ScrollToHash
+    nails/            # SOLO section
+    online-courses/   # Courses section
+    ui/               # shadcn/ui
   hooks/              # useDocumentTitle, useMetaDescription, useOpenGraph, useJsonLd, useCanonical, useSwipe
   data/               # propilki.json, solo.json, nailCatalog.json
-  lib/utils.ts        # cn() helper (+ lib/site.ts = SITE base URL)
-public/images/        # All product and content images
+  types/catalog.ts    # NailProduct
+  lib/                # utils.ts (cn, assetUrl, imgSrcSet), site.ts (SITE base URL)
+public/               # images/ (all WebP), videos/, favicons, sitemap.xml, robots.txt
 docs/                 # ARCHITECTURE, CHANGELOG, COMPONENTS, DEPLOYMENT, PRODUCT
+personal/STATUS.md    # Local handoff state (gitignored), loaded at session start
 .claude/
   agents/             # 7 specialists: reviewer, deployer, designer, architect, optimizer, seo, docs
-  skills/             # each <name>/SKILL.md: propilki-{orchestrate, validate, status, log-session, recall}
+  skills/             # propilki-{orchestrate, validate, status, log-session, recall, handoff}
   commands/           # propilki-{housekeeping, deep-audit, update-docs}
-  hooks/              # validate-preedit-secrets.sh (secrets scan)
-  settings.json        # Tracked perms (deny guardrails) + hooks
-  settings.local.json  # Local perm overrides (gitignored)
+  rules/              # Rules loaded only when matching files are opened (see below)
+  bin/gate.sh         # Runs the checks, full output in .claude/logs/gates/
+  hooks/              # Secrets scan, ESLint after edit, compaction instructions
+  settings.json       # Tracked permissions (deny guardrails) + hooks
+  settings.local.json # Local permission overrides (gitignored)
 ```
 
 ## Routes
-- `/` — Online Courses (homepage)
-- `/solo` — SOLO nail catalog
-- `/product/:id` — Product detail page
-- `*` — 404 fallback
+- `/`: Online Courses (homepage)
+- `/solo`: SOLO nail catalog
+- `/product/:id`: Product detail page
+- `*`: 404 fallback
 
 ## Commands
-- `npm run dev` — Dev server on port 8080
-- `npm run build` — Production build to dist/
-- `npm run preview` — Preview production build
-- `npm run lint` — ESLint
+- `npm run dev`: dev server on port 8080
+- `npm run build`: production build to dist/
+- `npm run preview`: preview the production build
+- `npm run lint`: ESLint
+- `bash .claude/bin/gate.sh all`: types, lint and build in one go; prints only PASS/FAIL and the errors. Use it instead of running them one by one. There is no test suite. A bare `npx tsc --noEmit` checks nothing here (the root tsconfig has no files).
 
-## Architecture
-- **JSON-driven content** — all data in `src/data/*.json`, no API
-- **Image paths** use `${import.meta.env.BASE_URL}` prefix everywhere
-- **Shared components** — SiteHeader, FAQAccordion, ReviewCarousel eliminate duplication
-- **SPA routing** — Vercel serves `index.html` for any path (`vercel.json` rewrite); React Router handles it client-side
-- **`base: "/"`** in vite.config.ts for custom domain
-- **Tailwind 4** — CSS-based config in index.css, Vite plugin (no PostCSS)
-- **Path alias** `@/` maps to `src/`
+## File-Scoped Rules
+Each file is the single source of truth for its topic. They load on their own when a matching file is opened; an agent that reviews a diff reads the ones it needs directly.
 
-## Code Review Checklist
-- [ ] Image paths use `${import.meta.env.BASE_URL}` prefix (via `assetUrl()`)
-- [ ] New routes added to `App.tsx` only — Vercel's `vercel.json` rewrite serves `index.html` for any path
-- [ ] JSON data changes match component Props types / `src/types/catalog.ts`
-- [ ] No hardcoded URLs (except OG meta tags)
-- [ ] Mobile responsive (sm:, md:, lg: prefixes)
-- [ ] No `as any` — proper TypeScript types
-- [ ] Images: WebP + `-640.webp` srcset (via `imgSrcSet()`), alt text, hero=eager, below-fold=lazy
-- [ ] Buttons: aria-labels on icon-only buttons
-- [ ] New shared logic → shared component, not duplication
+| File | Holds | Loads for |
+|------|-------|-----------|
+| `.claude/rules/components.md` | Code Review Checklist | `src/**/*.{ts,tsx}` |
+| `.claude/rules/styling.md` | Locked Design System, Tailwind 4 pitfalls | `src/**/*.tsx`, `src/index.css` |
+| `.claude/rules/data.md` | JSON content and image references | `src/data/`, `src/types/` |
+| `.claude/rules/hosting.md` | Base path, rewrites, OG tags, headers, Node version | Vite, Vercel, `index.html`, SEO hooks |
 
-## Common Pitfalls
-- **`base` in vite.config.ts** affects all image paths and routing
-- **SPA deep links** — handled by Vercel's `vercel.json` rewrite (`/(.*)` → `/index.html`); no legacy SPA-redirect hack
-- **OG meta tags** in index.html hardcoded to propilki.online
-- **JSON schema changes** must match component Props types
-- **Tailwind 4** — no tailwind.config.ts, config lives in index.css `@theme` block
-- **cursor: pointer** must be set explicitly (Tailwind 4 removed the default)
-- **Client photos** — never crop/edit the pixels; move non-fitting images to `public/images/unused/` (don't delete)
+## Images
+Here and not in a rule file, because image work runs through shell commands, which do not load file-scoped rules.
+- **Client photos:** never crop or edit the pixels. Move photos that do not fit to `public/images/unused/` (create it if missing), do not delete them.
+- **Format:** strict WebP (no AVIF), at most 1600px, each with a `-640.webp` companion.
+- Raw originals never go in `src/`: Tailwind scans it and the build breaks.
 
-## Locked Design System
-Single source of truth — agents/skills must enforce this, not restate their own copy.
-- **Colours:** black / white / gray ONLY. Never introduce other colours (product colour *swatches* in catalog data are the only exception).
-- **Typography:** single Inter font; hierarchy via size/weight contrast.
-- **Corners:** sharp/minimal — `rounded-none` widely; avoid large radii.
-- **Shadows:** soft and sparing (`shadow-sm`, occasional `shadow-md`).
-- **Spacing:** generous whitespace. **Animations:** subtle (`hover:scale-105`, `transition-all`).
-- **Style:** minimalist/understated, not decorative.
-
-## Platform Constraints (not code-fixable — don't flag as bugs)
-- **Render-blocking CSS** — inherent to a Vite SPA; CSS is tiny (~10KB gz).
-- **Backlinks** — external SEO, not code.
-- **Images:** strict **WebP** (no AVIF), ≤1600px, with a `-640.webp` srcset companion.
-
-**Now fixable on Vercel (no longer constraints):** CDN, HSTS / security headers, and custom response headers ARE supported — configure via `vercel.json` `headers` (SEO/perf agents may recommend them). A **Vite/ecosystem major upgrade** is no longer blocked either — the build Node version now lives in `.nvmrc` (22), which Vercel reads; treat a major upgrade as a normal, deliberate task.
+## Platform Constraints (not code-fixable, don't flag as bugs)
+- **Render-blocking CSS:** inherent to a Vite SPA; the CSS is tiny (~10KB gz).
+- **Backlinks:** external SEO, not code.
 
 ## External Systems & Write Policy
-**None — git is the single source of truth.** No external platform (DB / CMS / API / edge functions) to pull from or write to, so there is no pull layer. Write-policy: standard — every write is a local repo file. (If a backend/CMS is ever added, declare its write-policy class + a `propilki-pull-*` layer here.)
+**Git is the single source of truth.** No database, CMS, API or edge functions, so there is nothing to pull from or write to; every write is a local repo file. The only outside service in the code is Vercel Web Analytics, which just receives page views. If a backend or CMS is ever added, declare its write policy and a `propilki-pull-*` layer here.
 
 ## Tooling Cadence (`.claude/`)
 | When | Run |
 |------|-----|
 | Before every push / deploy | `/propilki-orchestrate` (pre-deploy GO/NO-GO gate) |
-| Monthly / before a milestone | `/propilki-deep-audit` (deep audit, verified findings → `docs/TODO.md`) |
-| Weekly / after a big batch | `/propilki-housekeeping` (structure + hygiene) |
+| When a topic ends, before `/clear` | `/propilki-handoff` (rewrites `personal/STATUS.md`) |
 | After catalog / JSON edits | `/propilki-validate` |
 | After changing counts / deps / routes | `/propilki-update-docs` (reconcile docs to code) |
+| Weekly / after a big batch | `/propilki-housekeeping` (structure + hygiene) |
+| Monthly / before a milestone | `/propilki-deep-audit` (verified findings go to `docs/TODO.md`, created on the first run) |
 | End of a substantive session | `/propilki-log-session` (persist findings to memory) |
 
-- **`/propilki-orchestrate`** = fast code/SEO/deploy **gate** (invokes the 7 agents). **`/propilki-deep-audit`** = periodic deep audit with adversarial verification, findings land in `docs/TODO.md`. **`/propilki-housekeeping`** = structure / `.claude` currency / orphans-weight. **`/propilki-update-docs`** = doc content currency (the `docs` agent's verb). No overlap; diff-level bug review → `/propilki-orchestrate reviewer`.
-- **Report-only by default.** Agents that can edit (`seo`, `optimizer`, `designer`, `docs`) apply fixes only when explicitly asked — never silently during a gate. Persist surviving findings via `/propilki-log-session`.
-- **Security audit — consciously SKIPPED (decision, not omission).** Static site, no backend / server / DB / auth. The real surface is covered by `seo` + `reviewer`, the `validate-preedit-secrets` hook, and `permissions.deny` (secrets/keys). Add a `/audit-security` command only if a backend, API, or auth is ever introduced.
+- **Boundaries:** `/propilki-orchestrate` is the fast code/SEO/deploy gate on the diff. `/propilki-deep-audit` is the periodic audit with adversarial verification. `/propilki-housekeeping` owns structure, `.claude` currency, orphans and weight. `/propilki-update-docs` owns doc content. `/propilki-handoff` saves where the work stands; `/propilki-log-session` saves lasting knowledge.
+- **Report-only by default.** Agents that can edit (`seo`, `optimizer`, `designer`, `docs`) apply fixes only when explicitly asked, never silently during a gate.
+- **Security audit: consciously skipped (decision, not omission).** Static site, no backend, server, DB or auth. The real surface is covered by `seo` + `reviewer`, the `validate-preedit-secrets` hook and `permissions.deny`. Add a `/propilki-audit-security` command only if a backend, API or auth is ever introduced.

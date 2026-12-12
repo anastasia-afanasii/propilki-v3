@@ -9,7 +9,7 @@ Periodic **hygiene** review of the WHOLE repo — structure, currency and cruft,
 **Boundaries (crisp — don't overlap `/propilki-orchestrate`):**
 - This owns **structure, `.claude` currency, docs drift, orphans/weight, ops hygiene**.
 - Deep code / SEO / deploy review is **`/propilki-orchestrate`**'s job (it runs the specialist agents). Here, surface *smells* only; for diff-level bugs say "run `/propilki-orchestrate reviewer`".
-- All rules live in `CLAUDE.md` (single source of truth) — check *against* it, don't restate it.
+- All rules live in `CLAUDE.md` and `.claude/rules/` (single source of truth) — check *against* it, don't restate it.
 - **Report first; apply only approved fixes; never delete image files without confirming** (convention: move non-fitting images to `public/images/unused/`).
 
 ## Phase 1 — parallel audit (spawn agents in a single message, one per lane)
@@ -18,10 +18,10 @@ Use `general-purpose`/`Explore` agents for the structural lanes (file-level hygi
 
 **Lane A — structure & `.claude` currency:**
 - Root layout vs `CLAUDE.md`; oversized files (`find . -size +5M -not -path './node_modules/*' -not -path './.git/*' -not -path './dist/*'`); any large asset dump inside `src/` (Tailwind v4 scans `src/` → breaks the build); stray `.DS_Store`.
-- `.claude/`: does each agent / skill / command still match CURRENT practice? Stale references to renamed/removed files; skills must be `<name>/SKILL.md` with `user-invocable: true` (hyphen); `CLAUDE.md`'s agents/skills list matches disk; **no rule restated inline that should point at `CLAUDE.md`** (stale-copy risk).
+- `.claude/`: does each agent / skill / command still match CURRENT practice? Stale references to renamed/removed files; skills must be `<name>/SKILL.md` with `user-invocable: true` (hyphen); `CLAUDE.md`'s agents/skills/rules list matches disk and every `paths` pattern in `.claude/rules/` still matches files; **no rule restated inline that should point at `CLAUDE.md` or `.claude/rules/`** (stale-copy risk).
 
 **Lane B — code smells (NOT a deep review — that's `/propilki-orchestrate`):**
-- Dead code: exported-but-unreferenced components in `src/` (spot-check). Unused deps: `package.json` vs imports; `npm outdated` + `npm audit` highlights (respect the Node/Vite cap in `CLAUDE.md → Platform Constraints`). Duplicated CSS/logic. Anything deeper → defer to `/propilki-orchestrate`.
+- Dead code: exported-but-unreferenced components in `src/` (spot-check). Unused deps: `package.json` vs imports; `npm outdated` + `npm audit` highlights (see the Node/Vite note in `.claude/rules/hosting.md`). Duplicated CSS/logic. Anything deeper → defer to `/propilki-orchestrate`.
 
 **Lane C — images & catalog data:**
 - Image weight: any `public/images/**` > 500 KB (should be WebP ≤1600px); a referenced `foo.webp` missing its `-640.webp` companion (breaks srcset); orphan images (0 refs) → candidates for `public/images/unused/`.

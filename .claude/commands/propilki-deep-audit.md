@@ -9,7 +9,7 @@ A thorough, whole-project health audit with adversarial verification and durable
 This is the heavy sibling of `/propilki-orchestrate` (the fast pre-deploy GATE). Use `/propilki-orchestrate` before a push; use `/propilki-deep-audit` periodically for depth.
 
 ## Phase 1 — find (parallel specialists, whole-project scope)
-Spawn concurrently (Task, `subagent_type` = agent name): **architect** (structure/deps/bundle), **optimizer** (perf/images), **seo** (meta/OG/semantics), **reviewer** (code quality/a11y). All report-only. Each returns findings with severity + `file:line`. Rules come from `CLAUDE.md` (single source of truth) — agents don't restate them.
+Spawn concurrently (Task, `subagent_type` = agent name): **architect** (structure/deps/bundle), **optimizer** (perf/images), **seo** (meta/OG/semantics), **reviewer** (code quality/a11y). All report-only. Each returns findings with severity + `file:line`. Rules come from `CLAUDE.md` and `.claude/rules/` (single source of truth) — agents don't restate them.
 
 ## Phase 2 — adversarial verification (kill false positives)
 For each material finding, spawn an INDEPENDENT verifier (Task, `subagent_type: general-purpose`) that tries to **refute** it — read the actual code/data and rule real vs false. **Default to refuted when uncertain.** Keep only findings a verifier confirms; drop the rest (single-pass agent output over-reports — this is the find→refute pattern). List what was dropped so nothing is silently hidden.

@@ -27,3 +27,6 @@ dist-ssr
 _backlog/
 _review/
 .debug-shots/
+
+# local handoff state (written by /propilki-handoff)
+personal/

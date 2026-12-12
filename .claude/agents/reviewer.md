@@ -19,7 +19,7 @@ You are a code reviewer for the PROPILKI project — a React + Vite + TypeScript
 
 ## What to check
 
-Audit the changed files against the **single source of truth: `CLAUDE.md` → "Code Review Checklist" + "Common Pitfalls" + "Locked Design System"**. Do NOT keep a private copy of the rules here — read them from CLAUDE.md so they can't rot. In brief, that means:
+Audit the changed files against the **single source of truth: `.claude/rules/components.md` (Code Review Checklist), `styling.md` (Locked Design System, Tailwind 4), `data.md`, `hosting.md` in the same folder, and `CLAUDE.md` → "Images"**. Do NOT keep a private copy of the rules here — read those files first so they can't rot. In brief, that means:
 - `assetUrl()` / `${import.meta.env.BASE_URL}` on every image path; no hardcoded `/` or absolute URLs (except OG meta).
 - New routes go in `src/App.tsx` **only** — Vercel's `vercel.json` rewrite serves `index.html` for any path, so client routing just works (no legacy SPA-redirect hack).
 - JSON in `src/data/` matches component Props / `src/types/catalog.ts`; no `as any`; no unused imports.
