@@ -28,5 +28,5 @@ _backlog/
 _review/
 .debug-shots/
 
-# local handoff state (written by /propilki-handoff)
+# local handoff state (written by /handoff)
 personal/

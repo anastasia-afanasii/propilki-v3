@@ -30,7 +30,7 @@ docs/                 # ARCHITECTURE, CHANGELOG, COMPONENTS, DEPLOYMENT, PRODUCT
 personal/STATUS.md    # Local handoff state (gitignored), loaded at session start
 .claude/
   agents/             # 7 specialists: reviewer, deployer, designer, architect, optimizer, seo, docs
-  skills/             # propilki-{orchestrate, validate, status, log-session, recall, handoff}
+  skills/             # propilki-{orchestrate, validate}; replaced ones are in _archive/
   commands/           # propilki-{housekeeping, deep-audit, update-docs}
   rules/              # Rules loaded only when matching files are opened (see below)
   bin/gate.sh         # Runs the checks, full output in .claude/logs/gates/
@@ -79,13 +79,13 @@ Here and not in a rule file, because image work runs through shell commands, whi
 | When | Run |
 |------|-----|
 | Before every push / deploy | `/propilki-orchestrate` (pre-deploy GO/NO-GO gate) |
-| When a topic ends, before `/clear` | `/propilki-handoff` (rewrites `personal/STATUS.md`) |
+| When a topic ends, before `/clear` | `/handoff` (shared skill, rewrites `personal/STATUS.md`) |
+| To see what is open or left to do | `/open-work` (shared skill, read-only) |
 | After catalog / JSON edits | `/propilki-validate` |
 | After changing counts / deps / routes | `/propilki-update-docs` (reconcile docs to code) |
 | Weekly / after a big batch | `/propilki-housekeeping` (structure + hygiene) |
 | Monthly / before a milestone | `/propilki-deep-audit` (verified findings go to `docs/TODO.md`, created on the first run) |
-| End of a substantive session | `/propilki-log-session` (persist findings to memory) |
 
-- **Boundaries:** `/propilki-orchestrate` is the fast code/SEO/deploy gate on the diff. `/propilki-deep-audit` is the periodic audit with adversarial verification. `/propilki-housekeeping` owns structure, `.claude` currency, orphans and weight. `/propilki-update-docs` owns doc content. `/propilki-handoff` saves where the work stands; `/propilki-log-session` saves lasting knowledge.
+- **Boundaries:** `/propilki-orchestrate` is the fast code/SEO/deploy gate on the diff. `/propilki-deep-audit` is the periodic audit with adversarial verification. `/propilki-housekeeping` owns structure, `.claude` currency, orphans and weight. `/propilki-update-docs` owns doc content. `/handoff` saves where the work stands; lasting knowledge goes to the built-in memory.
 - **Report-only by default.** Agents that can edit (`seo`, `optimizer`, `designer`, `docs`) apply fixes only when explicitly asked, never silently during a gate.
 - **Security audit: consciously skipped (decision, not omission).** Static site, no backend, server, DB or auth. The real surface is covered by `seo` + `reviewer`, the `validate-preedit-secrets` hook and `permissions.deny`. Add a `/propilki-audit-security` command only if a backend, API or auth is ever introduced.
